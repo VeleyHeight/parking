@@ -1,0 +1,30 @@
+package org.example.parking.models;
+
+import jakarta.persistence.*;
+import lombok.*;
+import org.example.parking.models.Enum.CarType;
+import org.example.parking.models.Enum.CarTypeConverter;
+
+import java.time.Instant;
+
+@Entity
+@Setter
+@Getter
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+public class ParkingEntity {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private Long id;
+    @Column(nullable = false, length = 20, name = "number")
+    private String number;
+    @Column(nullable = false, name = "time_in")
+    private Instant timeIn;
+    @Column(name = "time_out")
+    private Instant timeOut;
+    @Column(nullable = false, length = 15, name = "car_type")
+    @Convert(converter = CarTypeConverter.class)
+    private CarType carType;
+}
