@@ -1,4 +1,4 @@
-package org.example.parking.models.Enum;
+package org.example.parking.models.enums;
 
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;

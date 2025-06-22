@@ -2,8 +2,8 @@ package org.example.parking.models;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.example.parking.models.Enum.CarType;
-import org.example.parking.models.Enum.CarTypeConverter;
+import org.example.parking.models.enums.CarType;
+import org.example.parking.models.enums.CarTypeConverter;
 
 import java.time.Instant;
 
@@ -13,6 +13,7 @@ import java.time.Instant;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
+@Table(name = "parking")
 public class ParkingEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

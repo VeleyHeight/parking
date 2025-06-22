@@ -3,7 +3,7 @@ package org.example.parking.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import org.example.parking.models.Enum.CarType;
+import org.example.parking.models.enums.CarType;
 
 public record ParkingEntryRequestDTO(
         @NotBlank(message = "Номер должен быть заполнен")
