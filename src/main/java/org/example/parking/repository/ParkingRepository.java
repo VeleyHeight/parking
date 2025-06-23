@@ -12,7 +12,8 @@ import java.util.Optional;
 
 @Repository
 public interface ParkingRepository extends JpaRepository<ParkingEntity, Long> {
-    Optional<ParkingEntity> findByNumber(String number);
+    Optional<ParkingEntity> findByNumberAndTimeOutIsNull(String number);
+    Boolean existsByNumberAndTimeOutIsNull(String number);
     @Query(nativeQuery = true, value = """
             SELECT (SELECT COUNT(*) FROM parking WHERE time_in BETWEEN :start AND :end) AS entries_count,
                    (SELECT COUNT(*) FROM parking WHERE time_out BETWEEN :start AND :end) AS exits_count,

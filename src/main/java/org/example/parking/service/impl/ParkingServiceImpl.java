@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -26,8 +27,9 @@ public class ParkingServiceImpl implements ParkingService {
     @Transactional
     public ParkingEntryResponseDTO save(ParkingEntryRequestDTO requestDTO) {
         log.info("Register car: {}", requestDTO);
-        if(repository.findByNumber(requestDTO.number()).isPresent()){
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Car already exists");
+        if (repository.existsByNumberAndTimeOutIsNull(requestDTO.number())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Car with number '%s' is already parked".formatted(requestDTO.number()));
         }
         var entry = mapper.toEntity(requestDTO);
         entry.setTimeIn(Instant.now(Clock.systemUTC()));
@@ -40,11 +42,8 @@ public class ParkingServiceImpl implements ParkingService {
     @Transactional
     public ParkingExitResponseDTO update(ParkingExitRequestDTO requestDTO) {
         log.info("Update exit car: {}", requestDTO);
-        var parkingEntry = repository.findByNumber(requestDTO.number()).orElseThrow(() ->
+        var parkingEntry = repository.findByNumberAndTimeOutIsNull(requestDTO.number()).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Car with number '%s' not found".formatted(requestDTO.number())));
-        if (parkingEntry.getTimeOut() != null){
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Car with number '%s' already exists".formatted(requestDTO.number()));
-        }
         parkingEntry.setTimeOut(Instant.now(Clock.systemUTC()));
         var resultEntry = repository.save(parkingEntry);
         log.info("Car exit successful: {} ", resultEntry);
@@ -55,7 +54,8 @@ public class ParkingServiceImpl implements ParkingService {
     @Transactional(readOnly = true)
     public ParkingReportResponseDTO generateReport(ParkingReportRequestDTO requestDTO) {
         log.info("Generation report between dates {} and {}", requestDTO.start_date(), requestDTO.end_date());
-        var intermediateResult = repository.findByDate(requestDTO.start_date(), requestDTO.end_date()).orElse(null);
+        var intermediateResult = repository.findByDate(requestDTO.start_date(), requestDTO.end_date())
+                .orElse(new ParkingReportIntermediateDTO(0L,0L, BigDecimal.ZERO));
         var responseDTO = mapper.toReportResponseDTO(intermediateResult);
         log.info("Report about cars: {} between dates {} and {}", responseDTO, requestDTO.start_date(), requestDTO.end_date());
         return responseDTO;

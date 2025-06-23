@@ -12,7 +12,9 @@ import org.mapstruct.ReportingPolicy;
 uses = {ParkingMappingUtils.class})
 public interface ParkingMapper {
     ParkingEntity toEntity (ParkingEntryRequestDTO requestDTO);
+    @Mapping(source = "timeIn", target = "time_in")
     ParkingEntryResponseDTO toEntryResponseDTO(ParkingEntity entity);
+    @Mapping(source = "timeOut", target = "time_out")
     ParkingExitResponseDTO toExitResponseDTO(ParkingEntity entity);
     @Mapping(target = "duration", source = "avgParkingTime", qualifiedByName = {"ParkingMappingUtils", "createDurationFromBigDecimal"})
     ParkingReportResponseDTO toReportResponseDTO(ParkingReportIntermediateDTO intermediate);
