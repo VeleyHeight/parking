@@ -28,4 +28,14 @@ public class ParkingEntity {
     @Column(nullable = false, length = 15, name = "car_type")
     @Convert(converter = CarTypeConverter.class)
     private CarType carType;
+
+    @Override
+    public String toString() {
+        return getClass().getSimpleName() +
+                " [id=" + id +
+                ", number=" + number +
+                ", timeIn=" + timeIn +
+                ", timeOut=" + timeOut +
+                ", carType=" + carType + "]";
+    }
 }
